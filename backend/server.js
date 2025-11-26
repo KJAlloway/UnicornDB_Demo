@@ -29,6 +29,14 @@ const expressApplication = express();
 // -----------------------------------------------
 expressApplication.use(express.json());
 
+// -----------------------------------------------
+// Serve static files from the "public" folder.
+// This looks for files like "public/index.html"
+// when someone visits http://localhost:3000/
+// -----------------------------------------------
+expressApplication.use(express.static("public"));
+
+
 // ----------------------------------------------
 // DATABASE CONNECTION SETUP
 // ----------------------------------------------
@@ -62,20 +70,6 @@ mongoose
     .catch((connectionError) => {
         console.error("Error connecting to MongoDB:", connectionError);
     });
-
-// ----------------------------------------------
-// Define a basic GET route at the URL path "/"
-// This function runs whenever someone visits
-// http://localhost:3000/ in their browser.
-//
-// request = the incoming HTTP request
-// response = the outgoing HTTP response
-//
-// response.send("text") sends plain text back to the client.
-// ----------------------------------------------
-expressApplication.get("/", (request, response) => {
-    response.send("Hello, unicorns! Backend and database are wired up (or trying to be).");
-});
 
 // ----------------------------------------------------------
 // POST /unicorns

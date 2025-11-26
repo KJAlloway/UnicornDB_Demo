@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelsen's Unicorn Dashboard</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 1.5rem;
+            background-color: #f5f5f5;
+        }
+
+        .app-container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .controls {
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: .9rem;
+        }
+
+        thead {
+            background-color: #f0f0f0;
+        }
+
+        th,
+        td {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .message {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .message.error {
+            color: #b00020;
+        }
+
+        .message.success {
+            color: #006400;
+        }
+
+        .filter-row,
+        .create-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .create-row {
+            gap: 1rem;
+        }
+
+        .push-right {
+            margin-left: auto;
+        }
+
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sortable:hover {
+            background-color: #e0e0e0;
+        }
+
+        .sortable.asc::after {
+            content: " ▲";
+        }
+
+        .sortable.desc::after {
+            content: " ▼";
+        }
+
+        .column-toggles {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .column-toggles label {
+            margin-right: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <h1>🦄 Unicorns Dashboard</h1>
+
+        <div id="messageArea" class="message"></div>
+
+        <div class="controls">
+            <form id="filterForm">
+                <div class="filter-row">
+                    <div>
+                        <label for="filterName">Name</label><br>
+                        <input type="text" id="filterName" name="name">
+                    </div>
+
+                    <div>
+                        <label for="filterLoves">Loves</label><br>
+                        <input type="text" id="filterLoves" name="loves" placeholder="apple carrot etc...">
+                    </div>
+
+                    <div>
+                        <label for="filterMinWeight">Min weight</label><br>
+                        <input type="number" id="filterMinWeight" name="weightGreaterThan" min="0">
+                    </div>
+
+                    <div>
+                        <label for="filterMaxWeight">Max weight</label><br>
+                        <input type="number" id="filterMaxWeight" name="weightLessThan" min="0">
+                    </div>
+
+                    <div>
+                        <label for="filterMinVampires">Min vampires</label><br>
+                        <input type="number" id="filterMinVampires" name="vampiresGreaterThan" min="0">
+                    </div>
+
+                    <div>
+                        <label for="filterVaccinated">Vaccinated</label><br>
+                        <select id="filterVaccinated" name="vaccinated">
+                            <option value="">Any</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button type="submit">Apply filters</button>
+                    </div>
+
+                    <div>
+                        <button type="button" id="clearFiltersButton">Clear</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="column-toggles">
+            <strong>Show columns:</strong>
+            <label><input type="checkbox" id="toggleName" checked> Name</label>
+            <label><input type="checkbox" id="toggleWeight" checked> Weight</label>
+            <label><input type="checkbox" id="toggleLoves" checked> Loves</label>
+            <label><input type="checkbox" id="toggleVampires" checked> Vampires</label>
+            <label><input type="checkbox" id="toggleGender" checked> Gender</label>
+            <label><input type="checkbox" id="toggleVaccinated" checked> Vaccinated</label>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="sortable" data-sort-key="name" data-column="name">Name</th>
+                    <th class="sortable" data-sort-key="weight" data-column="weight">Weight</th>
+                    <th class="sortable" data-sort-key="loves" data-column="loves">Loves</th>
+                    <th class="sortable" data-sort-key="vampires" data-column="vampires">Vampires</th>
+                    <th class="sortable" data-sort-key="gender" data-column="gender">Gender</th>
+                    <th class="sortable" data-sort-key="vaccinated" data-column="vaccinated">Vaccinated</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+            <tbody id="unicornTableBody">
+
+            </tbody>
+        </table>
+    </div>
+    <form id="editUnicornForm" style="display: none;">
+        <h2>Edit unicorn</h2>
+
+        <div class="create-row">
+            <div>
+                <label for="editName">Name (cannot be changed)</label><br>
+                <input type="text" id="editName" disabled>
+            </div>
+
+            <div>
+                <label for="editDob">Date of birth</label><br>
+                <input type="date" id="editDob">
+            </div>
+
+            <div>
+                <label for="editLoves">Loves</label><br>
+                <input type="text" id="editLoves" placeholder="apple carrot etc...">
+            </div>
+
+            <div>
+                <label for="editWeight">Weight</label><br>
+                <input type="number" id="editWeight" min="0" step="1">
+            </div>
+
+            <div>
+                <label for="editVampires">Vampires</label><br>
+                <input type="number" id="editVampires" min="0" step="1">
+            </div>
+
+            <div>
+                <label for="editGender">Gender</label><br>
+                <input type="text" id="editGender" placeholder="F / M / NB">
+            </div>
+
+            <div>
+                <label for="editVaccinated">Vaccinated</label><br>
+                <input type="checkbox" id="editVaccinated">
+            </div>
+
+            <div>
+                <button type="submit">Save changes</button>
+            </div>
+
+            <div>
+                <button type="button" id="editCancelButton">Cancel</button>
+            </div>
+        </div>
+    </form>
+    <hr style="margin: 2rem 0;">
+
+    <h2>Create a new unicorn</h2>
+
+    <form id="createUnicornForm">
+        <div class="create-row">
+            <div>
+                <label for="createName">Name *</label><br>
+                <input type="text" id="createName" required>
+            </div>
+
+            <div>
+                <label for="createDob">Date of birth</label><br>
+                <input type="date" id="createDob">
+            </div>
+
+            <div>
+                <label for="createLoves">Loves</label><br>
+                <input type="text" id="createLoves" placeholder="apple carrot etc...">
+            </div>
+
+            <div>
+                <label for="createWeight">Weight</label><br>
+                <input type="number" id="createWeight" min="0" step="1">
+            </div>
+
+            <div>
+                <label for="createVampires">Vampires</label><br>
+                <input type="number" id="createVampires" min="0" step="1">
+            </div>
+
+            <div>
+                <label for="createGender">Gender</label><br>
+                <input type="text" id="createGender" placeholder="F/M/Other">
+            </div>
+
+            <div>
+                <label for="createVaccinated">Vaccinated</label><br>
+                <input type="checkbox" id="createVaccinated">
+            </div>
+
+            <div>
+                <button type="submit">Create unicorn</button>
+            </div>
+
+        </div>
+    </form>
+    <script src="app.js"></script>
+</body>
+
+</html>
