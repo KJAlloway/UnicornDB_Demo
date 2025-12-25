@@ -51,7 +51,8 @@ expressApplication.use(express.static("public"));
 // If it does not exist yet, MongoDB will create it
 // when we first write data.
 // ----------------------------------------------
-const mongoDbConnectionString = "mongodb://127.0.0.1:27017/unicorns_api";
+const mongoDbConnectionString =
+    process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/unicorns_api";
 
 // ----------------------------------------------
 // Connect to MongoDB using Mongoose.
@@ -66,10 +67,17 @@ mongoose
     .connect(mongoDbConnectionString)
     .then(() => {
         console.log("Connected to MongoDB successfully");
+
+        const PORT = process.env.PORT || 3000;
+        expressApplication.listen(PORT, () => {
+            console.log(`Unicorn API server is running on port ${PORT}`);
+        });
     })
     .catch((connectionError) => {
         console.error("Error connecting to MongoDB:", connectionError);
+        process.exit(1);
     });
+
 
 // ----------------------------------------------------------
 // POST /unicorns
@@ -375,6 +383,8 @@ expressApplication.delete("/unicorns/:name", async (request, response) => {
 // When the server is ready, the callback function runs
 // and prints a message to the terminal.
 // -----------------------------------------------
-expressApplication.listen(3000, () => {
-    console.log("Unicorn API server is running on localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+expressApplication.listen(PORT, () => {
+    console.log(`Unicorn API server is running on port ${PORT}`);
 });
